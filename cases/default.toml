@@ -1,0 +1,68 @@
+# Functional unit: control of one well site (one level controller, one pressure
+# controller, one positioner) for the study period. Costs are in Canadian dollars.
+# Each parameter is [low, most likely, high]. "Assumption" marks values that are
+# engineering judgement and should be replaced with site data.
+weather = "../data/grande_prairie.csv"
+years = 20
+samples = 5000
+seed = 1
+
+[weights]                 # split equally between the two indicators in each pillar
+environmental = 0.25
+economic = 0.25
+technical = 0.25
+social = 0.25
+
+[scales]                  # value that scores 0; an indicator value of 0 scores 1
+ghg = 3000                # t CO2e over the study
+material = 500            # kg
+upfront = 50000           # $
+lifetime = 60000          # $
+shortfall = 10            # days per year
+visits = 12               # per year, one a month
+vented = 9000             # m3 per year
+
+[parameters]
+# Vented gas, m3 per hour
+high_level = { range = [0.19, 0.3508, 0.75], source = "AER Manual 015: Table 22; range from Table 21 (Fisher L2)" }
+high_pressure = { range = [0.15, 0.3217, 0.4209], source = "AER Manual 015: Table 22; high from Table 21; low is an assumption" }
+high_positioner = { range = [0.15, 0.2627, 0.35], source = "AER Manual 015: Table 22; range is an assumption" }
+low_level = { range = [0.05, 0.10, 0.19], source = "AER Manual 015: Table 21 (Fisher L2, improved relay; high: over 15 min); low is an assumption" }
+low_pressure = { range = [0.02, 0.05, 0.17], source = "Calscan/ERA 2022 report, low-bleed value; high: AER Directive 060 s. 8.6.1; low is an assumption" }
+low_positioner = { range = [0.02, 0.05, 0.17], source = "Calscan/ERA 2022 report, low-bleed value; high: AER Directive 060 s. 8.6.1; low is an assumption" }
+# Gas
+methane_fraction = { range = [0.80, 0.90, 0.97], source = "Assumption" }
+methane_gwp = { range = [28, 28, 28], source = "Government of Alberta methane reporting (100-year)" }
+gas_price_gj = { range = [1.5, 2.5, 4.0], source = "Assumption" }
+carbon_price = { range = [0, 0, 0], source = "Base case has no carbon charge; see scenarios" }
+# Solar-electric system
+load_w = { range = [6, 10, 16], source = "Assumption: average draw of electric actuators and controls" }
+pv_w = { range = [400, 400, 400], source = "Design choice" }
+battery_kwh = { range = [4.8, 4.8, 4.8], source = "Design choice: 400 Ah at 12 V" }
+pv_derate = { range = [0.55, 0.70, 0.80], source = "Assumption: snow, dirt, wiring, controller" }
+battery_life_years = { range = [5, 7, 10], source = "Assumption" }
+# Costs
+solar_equipment = { range = [20000, 25000, 30000], source = "Calscan/ERA 2022 report: equipment per site without fuel cell" }
+solar_install = { range = [5000, 10000, 15000], source = "Assumption" }
+low_bleed_retrofit = { range = [1500, 3000, 6000], source = "Assumption" }
+battery_cost = { range = [2000, 3000, 4500], source = "Assumption" }
+visit_cost = { range = [200, 300, 500], source = "Assumption" }
+discount_rate = { range = [0.05, 0.08, 0.10], source = "Assumption" }
+# Site visits per year for the controllers alone
+gas_visits = { range = [1, 2, 4], source = "Assumption" }
+solar_visits = { range = [2, 3, 5], source = "Assumption: includes snow and battery checks" }
+visit_kg_co2e = { range = [20, 50, 100], source = "Assumption: truck travel" }
+# Equipment
+solar_embodied_t = { range = [0.8, 1.5, 3.0], source = "Assumption: manufacture, t CO2e" }
+battery_embodied_t = { range = [0.2, 0.5, 0.9], source = "Assumption: per battery set, t CO2e" }
+solar_mass_kg = { range = [180, 250, 350], source = "Assumption: first installation, with batteries" }
+battery_mass_kg = { range = [80, 120, 150], source = "Assumption: per battery set" }
+low_bleed_mass_kg = { range = [5, 15, 30], source = "Assumption" }
+
+[scenarios]
+"Carbon price $95/t" = { carbon_price = 95 }                 # Alberta TIER, 2026
+"20-year methane GWP" = { methane_gwp = 81.2 }               # IPCC AR6
+"Red Deer weather" = { weather = "../data/red_deer.csv" }
+"Medicine Hat weather" = { weather = "../data/medicine_hat.csv" }
+"Half the solar panels" = { pv_w = 200 }
+"Double controller load" = { load_w = 20 }
